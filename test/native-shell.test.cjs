@@ -11,7 +11,10 @@ test('native engine lab exposes the incomplete Views shell only by explicit opt-
   const header=path.resolve('native/host/shell_policy.h');
   assert(fs.existsSync(header), 'Native engine lab must declare its experimental shell policy');
   fs.writeFileSync(path.join(dir,'test.cc'), `#include "${header}"\n#include <cassert>\nint main(){assert(!wing::UseCustomShell(false,false));assert(wing::UseCustomShell(true,false));assert(!wing::UseCustomShell(true,true));assert(!wing::UseCustomShell(false,true));}\n`);
-  execFileSync('clang++',['-std=c++17',path.join(dir,'test.cc'),'-o',path.join(dir,'test')]);
+  // On macOS use Apple's toolchain, as the build does, not whatever clang++ is
+  // first on PATH (Homebrew LLVM can point at an SDK that isn't installed).
+  const [compiler, ...prefix] = process.platform === 'darwin' ? ['xcrun', 'clang++'] : ['clang++'];
+  execFileSync(compiler,[...prefix,'-std=c++17',path.join(dir,'test.cc'),'-o',path.join(dir,'test')]);
   execFileSync(path.join(dir,'test'));
  } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
