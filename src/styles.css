@@ -2979,6 +2979,37 @@ body.tabs-top.toolbar-hidden #tab-strip {
   width: 16px;
   height: 16px;
 }
+/* Tabs in the top bar keep their title readable as they narrow. Wide tabs
+   center a short title, clear of the close button on the left; once a tab
+   is narrow its title runs edge to edge and fades out, and the close button
+   takes the icon's place on hover. */
+#strip-tabs .tab:not(.tab-compact) {
+  min-width: 96px;
+  padding: 0 8px;
+  container-type: inline-size;
+}
+#strip-tabs .tab:not(.tab-compact) .tab-title {
+  max-width: calc(100cqi - 76px);
+}
+#strip-tabs .tab .tab-icon {
+  transition: opacity var(--wing-fast) var(--wing-ease);
+}
+@container (max-width: 179px) {
+  #strip-tabs .tab:not(.tab-compact) .tab-title {
+    flex: 1 1 auto;
+    max-width: none;
+    text-overflow: clip;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent);
+  }
+  #strip-tabs .tab:hover .tab-icon,
+  #strip-tabs .tab:focus-within .tab-icon {
+    opacity: 0;
+  }
+  #strip-tabs .tab.active:not(:hover):not(:focus-within) .tab-close {
+    opacity: 0;
+  }
+}
 #strip-tabs.frozen .tab:not(.tab-compact) {
   flex: 0 0 var(--frozen-tab-width);
 }
